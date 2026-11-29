@@ -110,4 +110,155 @@ BankSystem/
 │   │       │   ├── Account.java
 │   │       │   ├── AccountTransaction.java
 │   │       │   ├── CurrentAccount.java
-│   │      
+│   │       │   ├── Customer.java
+│   │       │   ├── SavingsAccount.java
+│   │       │   └── Transfer.java
+│   │       │
+│   │       ├── report/
+│   │       │   ├── AccountReport.java
+│   │       │   ├── CustomerReport.java
+│   │       │   ├── TransactionReport.java
+│   │       │   └── TransferReport.java
+│   │       │
+│   │       ├── service/
+│   │       │   ├── AccountService.java
+│   │       │   ├── AccountTransactionService.java
+│   │       │   ├── CurrentAccountService.java
+│   │       │   ├── CustomerService.java
+│   │       │   ├── SavingsAccountService.java
+│   │       │   └── TransferService.java
+│   │       │
+│   │       └── workflow/
+│   │           ├── AccountOpeningWorkflow.java
+│   │           └── PeriodicBankingWorkflow.java
+│   │
+│   └── config/
+│       └── database.properties.example
+│
+├── .gitignore
+└── README.md
+```
+
+---
+
+## 🗄️ Database Design
+
+The project uses **MySQL** as its relational database.
+
+The database contains the following tables:
+
+| Table | Description |
+|---|---|
+| `customers` | Stores customer information. |
+| `accounts` | Stores common account information and balances. |
+| `savings_accounts` | Stores savings account-specific information. |
+| `current_accounts` | Stores current account-specific information. |
+| `transfers` | Stores money transfer records. |
+| `account_transactions` | Stores account transaction history. |
+
+### Database Scripts
+
+The `BankSystemDB` directory contains:
+
+- `database_setup.sql` – Creates the database.
+- `tables.sql` – Creates the database tables and relationships.
+- `basic_queries.sql` – Contains useful SQL queries for retrieving and analyzing data.
+- `indexes.sql` – Creates indexes to improve query performance.
+
+---
+
+## 🛠️ Technologies Used
+
+- **Java** – Core application development.
+- **JDBC** – Database connectivity and SQL execution.
+- **MySQL** – Relational database management.
+- **Object-Oriented Programming (OOP)** – Application design and organization.
+- **Collections Framework** – Managing and processing application data.
+- **Lambda Expressions** – Functional-style programming.
+- **Stream API** – Filtering, mapping, and processing collections.
+- **Git & GitHub** – Version control and project management.
+
+---
+
+## ⚙️ Setup & Installation
+
+### 1. Clone the Repository
+
+```bash
+git clone -b jdbc-rebuild https://github.com/OmarMattarDev/BankSystem.git
+```
+
+### 2. Create the Database
+
+1. Open MySQL Workbench or your preferred MySQL client.
+2. Execute `database_setup.sql`.
+3. Execute `tables.sql`.
+4. Optionally execute `indexes.sql` and `basic_queries.sql`.
+
+### 3. Configure Database Connection
+
+The project uses a properties file to configure the database connection.
+
+1. Locate `src/config/database.properties.example`.
+2. Create a copy named `database.properties`.
+3. Update the database connection details:
+
+```properties
+db.url=jdbc:mysql://localhost:3306/BankSystemDB
+db.username=YOUR_USERNAME
+db.password=YOUR_PASSWORD
+```
+
+**Important:** The actual `database.properties` file contains private database credentials and should never be committed to GitHub.
+
+### 4. Add MySQL JDBC Driver
+
+Make sure the **MySQL Connector/J** driver is added to the project's classpath.
+
+### 5. Run the Application
+
+Run the `Main.java` class located in:
+
+```text
+src/com/banksystem/application/Main.java
+```
+
+---
+
+## 🧠 Design & Implementation
+
+The project applies several software design and programming concepts:
+
+- Separation of concerns through a layered architecture.
+- Encapsulation and inheritance through Object-Oriented Programming.
+- DAO pattern for separating database access from business logic.
+- Service layer for handling business operations.
+- Workflow classes for coordinating multi-step processes.
+- Reusable reporting classes for generating statistics.
+- JDBC transactions for coordinating database operations.
+- Collections, Lambda Expressions, and Stream API for data processing.
+
+---
+
+## 🚀 Future Improvements
+
+- Implement additional deposit and withdrawal operations.
+- Improve periodic interest and transaction-fee processing with execution tracking.
+- Add automated unit and integration tests.
+- Introduce a graphical user interface or REST API.
+- Expand account and transaction management capabilities.
+
+---
+
+## 👨‍💻 Author
+
+**Omar Mattar**
+
+Computer Science Student | Java Backend Developer
+
+- GitHub: [OmarMattarDev](https://github.com/OmarMattarDev)
+- Repository: [BankSystem](https://github.com/OmarMattarDev/BankSystem)
+
+---
+
+⭐ If you find this project useful, feel free to explore the repository!
