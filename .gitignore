@@ -1,4 +1,15 @@
+# IntelliJ IDEA
 .idea/
 *.iml
+
+# Compiled Java files
+*.class
 out/
 target/
+
+# Private database configuration
+/src/config/database.properties
+
+# Operating System files
+.DS_Store
+Thumbs.db
