@@ -1,4 +1,3 @@
-
 package com.banksystem.application;
 
 import com.banksystem.config.DatabaseConnection;
@@ -32,6 +31,12 @@ public class Main {
 
     private static final BigDecimal DEMO_TRANSFER_AMOUNT =
             new BigDecimal("250.00");
+
+    private static final BigDecimal DEMO_DEPOSIT_AMOUNT =
+            new BigDecimal("1000.00");
+
+    private static final BigDecimal DEMO_WITHDRAWAL_AMOUNT =
+            new BigDecimal("300.00");
 
     private Main() {
     }
@@ -203,10 +208,10 @@ public class Main {
 
 
             // ========================================
-            // 6. Account Service Tests
+            // 6. Account Service & Status Tests
             // ========================================
 
-            System.out.println("\n[3] ACCOUNT SERVICE TESTS");
+            System.out.println("\n[3] ACCOUNT SERVICE & STATUS TESTS");
 
             Account foundAccount =
                     accountService.getAccountByNumber(
@@ -226,12 +231,56 @@ public class Main {
                     aliceSavings.getAccountNumber()
             ));
 
+            // Test freeze and re-activate lifecycle on Bob's savings account
+            accountService.freezeAccount(bobSavings.getAccountNumber());
+            System.out.println("Bob savings status after freeze: "
+                    + accountService.getAccountByNumber(
+                    bobSavings.getAccountNumber()
+            ).getAccountStatus());
+
+            accountService.activateAccount(bobSavings.getAccountNumber());
+            System.out.println("Bob savings status after activate: "
+                    + accountService.getAccountByNumber(
+                    bobSavings.getAccountNumber()
+            ).getAccountStatus());
+
 
             // ========================================
-            // 7. Transfer Service Test
+            // 7. Deposit & Withdrawal Tests
             // ========================================
 
-            System.out.println("\n[4] TRANSFER SERVICE TEST");
+            System.out.println("\n[4] DEPOSIT & WITHDRAWAL TESTS");
+
+            ensureDemoDeposit(
+                    accountService,
+                    transactionService,
+                    aliceSavings.getAccountNumber(),
+                    DEMO_DEPOSIT_AMOUNT
+            );
+
+            ensureDemoWithdrawal(
+                    accountService,
+                    transactionService,
+                    bobCurrent.getAccountNumber(),
+                    DEMO_WITHDRAWAL_AMOUNT
+            );
+
+            System.out.println("Alice savings balance after deposit: "
+                    + accountService.getAccountByNumber(
+                    aliceSavings.getAccountNumber()
+            ).getBalance());
+
+            System.out.println("Bob current balance after withdrawal (incl. fee): "
+                    + accountService.getAccountByNumber(
+                    bobCurrent.getAccountNumber()
+            ).getBalance());
+
+
+            // ========================================
+            // 8. Transfer Service Test
+            // ========================================
+
+            System.out.println("\n[5] TRANSFER SERVICE TEST");
 
             Long transferId = ensureDemoTransfer(
                     transferService,
@@ -248,10 +297,10 @@ public class Main {
 
 
             // ========================================
-            // 8. Transaction Service Tests
+            // 9. Transaction Service Tests
             // ========================================
 
-            System.out.println("\n[5] TRANSACTION SERVICE TESTS");
+            System.out.println("\n[6] TRANSACTION SERVICE TESTS");
 
             List<AccountTransaction> aliceTransactions =
                     transactionService.getTransactionsByAccountNumber(
@@ -276,10 +325,10 @@ public class Main {
 
 
             // ========================================
-            // 9. Customer Reports
+            // 10. Customer Reports
             // ========================================
 
-            System.out.println("\n[6] CUSTOMER REPORTS");
+            System.out.println("\n[7] CUSTOMER REPORTS");
 
             System.out.println("Account count per customer:");
             System.out.println(
@@ -298,10 +347,10 @@ public class Main {
 
 
             // ========================================
-            // 10. Account Reports
+            // 11. Account Reports
             // ========================================
 
-            System.out.println("\n[7] ACCOUNT REPORTS");
+            System.out.println("\n[8] ACCOUNT REPORTS");
 
             System.out.println("Account count by status:");
             System.out.println(
@@ -331,10 +380,10 @@ public class Main {
 
 
             // ========================================
-            // 11. Transaction Reports
+            // 12. Transaction Reports
             // ========================================
 
-            System.out.println("\n[8] TRANSACTION REPORTS");
+            System.out.println("\n[9] TRANSACTION REPORTS");
 
             System.out.println("Transaction count by type:");
             System.out.println(
@@ -359,10 +408,10 @@ public class Main {
 
 
             // ========================================
-            // 12. Transfer Reports
+            // 13. Transfer Reports
             // ========================================
 
-            System.out.println("\n[9] TRANSFER REPORTS");
+            System.out.println("\n[10] TRANSFER REPORTS");
 
             System.out.println("Total transferred amount:");
             System.out.println(
@@ -386,10 +435,10 @@ public class Main {
 
 
             // ========================================
-            // 13. Final Database Summary
+            // 14. Final Database Summary
             // ========================================
 
-            System.out.println("\n[10] FINAL SUMMARY");
+            System.out.println("\n[11] FINAL SUMMARY");
 
             System.out.println("Customers: "
                     + customerService.getAllCustomers().size());
@@ -548,6 +597,44 @@ public class Main {
         return currentAccountService.getCurrentAccountByNumber(
                 accountNumber
         );
+    }
+
+
+    private static void ensureDemoDeposit(
+            AccountService accountService,
+            AccountTransactionService transactionService,
+            Long accountNumber,
+            BigDecimal amount) throws SQLException {
+
+        boolean alreadyDeposited =
+                transactionService.getTransactionsByAccountNumber(accountNumber)
+                        .stream()
+                        .anyMatch(tx ->
+                                tx.getTransactionType() == TransactionType.DEPOSIT
+                                        && tx.getAmount().compareTo(amount) == 0);
+
+        if (!alreadyDeposited) {
+            accountService.deposit(accountNumber, amount);
+        }
+    }
+
+
+    private static void ensureDemoWithdrawal(
+            AccountService accountService,
+            AccountTransactionService transactionService,
+            Long accountNumber,
+            BigDecimal amount) throws SQLException {
+
+        boolean alreadyWithdrawn =
+                transactionService.getTransactionsByAccountNumber(accountNumber)
+                        .stream()
+                        .anyMatch(tx ->
+                                tx.getTransactionType() == TransactionType.WITHDRAWAL
+                                        && tx.getAmount().compareTo(amount) == 0);
+
+        if (!alreadyWithdrawn) {
+            accountService.withdraw(accountNumber, amount);
+        }
     }
 
 

@@ -117,7 +117,7 @@ public class AccountTransaction {
 
 
     // Setters
-    public void setAccountNumber(Long accountNumber) {
+    private void setAccountNumber(Long accountNumber) {
 
         if (accountNumber == null || accountNumber <= 0) {
             throw new IllegalArgumentException(
@@ -127,7 +127,7 @@ public class AccountTransaction {
         this.accountNumber = accountNumber;
     }
 
-    public void setTransferId(Long transferId) {
+    private void setTransferId(Long transferId) {
 
         if (transferId != null && transferId <= 0) {
             throw new IllegalArgumentException(
@@ -137,7 +137,7 @@ public class AccountTransaction {
         this.transferId = transferId;
     }
 
-    public void setTransactionType(TransactionType transactionType) {
+    private void setTransactionType(TransactionType transactionType) {
 
         if (transactionType == null) {
             throw new IllegalArgumentException(
@@ -147,7 +147,7 @@ public class AccountTransaction {
         this.transactionType = transactionType;
     }
 
-    public void setAmount(BigDecimal amount) {
+    private void setAmount(BigDecimal amount) {
 
         if (amount == null
                 || amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -159,19 +159,19 @@ public class AccountTransaction {
         this.amount = amount;
     }
 
-    public void setBalanceBefore(BigDecimal balanceBefore) {
+    private void setBalanceBefore(BigDecimal balanceBefore) {
 
         validateBalance(balanceBefore, "Balance before");
         this.balanceBefore = balanceBefore;
     }
 
-    public void setBalanceAfter(BigDecimal balanceAfter) {
+    private void setBalanceAfter(BigDecimal balanceAfter) {
 
         validateBalance(balanceAfter, "Balance after");
         this.balanceAfter = balanceAfter;
     }
 
-    public void setDescription(String description) {
+    private void setDescription(String description) {
 
         if (description != null && description.trim().length() > 255) {
             throw new IllegalArgumentException(

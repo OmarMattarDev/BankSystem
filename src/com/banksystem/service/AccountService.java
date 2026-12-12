@@ -4,25 +4,27 @@ package com.banksystem.service;
 import com.banksystem.dao.AccountDAO;
 import com.banksystem.model.Account;
 import com.banksystem.model.enums.AccountStatus;
+import com.banksystem.dao.AccountTransactionDAO;
+import com.banksystem.model.AccountTransaction;
+import com.banksystem.model.CurrentAccount;
+import com.banksystem.model.SavingsAccount;
+import com.banksystem.model.enums.TransactionType;
 
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.math.BigDecimal;
 
-public class AccountService {
+public class AccountService extends BaseService {
 
-    private final Connection connection;
     private final AccountDAO accountDAO;
+    private final AccountTransactionDAO transactionDAO;
 
     public AccountService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
-
-        this.connection = connection;
+        super(connection);
         this.accountDAO = new AccountDAO(connection);
+        this.transactionDAO = new AccountTransactionDAO(connection);
     }
 
 
@@ -64,6 +66,175 @@ public class AccountService {
             throws SQLException {
 
         return accountDAO.getAllAccounts();
+    }
+
+    // Deposit
+    public boolean deposit(Long accountNumber, BigDecimal amount)
+            throws SQLException {
+
+        validateId(accountNumber, "Account number");
+        validateAmount(amount);
+
+        return executeTransaction(() -> {
+
+            Account account =
+                    accountDAO.getAccountByNumber(accountNumber);
+
+            if (account == null) {
+                throw new IllegalArgumentException(
+                        "Account does not exist.");
+            }
+
+            if (!account.isActive()) {
+                throw new IllegalArgumentException(
+                        "Cannot deposit into an inactive account.");
+            }
+
+            BigDecimal balanceBefore = account.getBalance();
+            BigDecimal balanceAfter = balanceBefore.add(amount);
+
+            account.setBalance(balanceAfter);
+
+            if (!accountDAO.updateAccount(account)) {
+                throw new SQLException(
+                        "Failed to update account balance.");
+            }
+
+            AccountTransaction transaction =
+                    new AccountTransaction(
+                            accountNumber,
+                            null,
+                            TransactionType.DEPOSIT,
+                            amount,
+                            balanceBefore,
+                            balanceAfter,
+                            "Cash deposit"
+                    );
+
+            transactionDAO.addTransaction(transaction);
+
+            return true;
+        });
+    }
+
+
+    // Withdraw
+    public boolean withdraw(Long accountNumber, BigDecimal amount)
+            throws SQLException {
+
+        validateId(accountNumber, "Account number");
+        validateAmount(amount);
+
+        return executeTransaction(() -> {
+
+            Account account =
+                    accountDAO.getAccountByNumber(accountNumber);
+
+            if (account == null) {
+                throw new IllegalArgumentException(
+                        "Account does not exist.");
+            }
+
+            if (!account.isActive()) {
+                throw new IllegalArgumentException(
+                        "Cannot withdraw from an inactive account.");
+            }
+
+            BigDecimal balanceBefore = account.getBalance();
+
+            if (account instanceof SavingsAccount savingsAccount) {
+
+                BigDecimal balanceAfter =
+                        balanceBefore.subtract(amount);
+
+                if (balanceAfter.compareTo(
+                        savingsAccount.getMinimumBalance()) < 0) {
+
+                    throw new IllegalArgumentException(
+                            "Withdrawal would bring balance below minimum balance.");
+                }
+
+                account.setBalance(balanceAfter);
+
+                if (!accountDAO.updateAccount(account)) {
+                    throw new SQLException(
+                            "Failed to update savings account balance.");
+                }
+
+                AccountTransaction withdrawalTx =
+                        new AccountTransaction(
+                                accountNumber,
+                                null,
+                                TransactionType.WITHDRAWAL,
+                                amount,
+                                balanceBefore,
+                                balanceAfter,
+                                "Cash withdrawal"
+                        );
+
+                transactionDAO.addTransaction(withdrawalTx);
+
+                return true;
+            }
+
+            if (account instanceof CurrentAccount currentAccount) {
+
+                BigDecimal fee = currentAccount.getTransactionFee();
+                BigDecimal totalDeduction = amount.add(fee);
+
+                if (balanceBefore.compareTo(totalDeduction) < 0) {
+                    throw new IllegalArgumentException(
+                            "Insufficient balance for withdrawal and transaction fee.");
+                }
+
+                BigDecimal balanceAfterWithdrawal =
+                        balanceBefore.subtract(amount);
+
+                BigDecimal finalBalance =
+                        balanceAfterWithdrawal.subtract(fee);
+
+                account.setBalance(finalBalance);
+
+                if (!accountDAO.updateAccount(account)) {
+                    throw new SQLException(
+                            "Failed to update current account balance.");
+                }
+
+                AccountTransaction withdrawalTx =
+                        new AccountTransaction(
+                                accountNumber,
+                                null,
+                                TransactionType.WITHDRAWAL,
+                                amount,
+                                balanceBefore,
+                                balanceAfterWithdrawal,
+                                "Cash withdrawal"
+                        );
+
+                transactionDAO.addTransaction(withdrawalTx);
+
+                if (fee.compareTo(BigDecimal.ZERO) > 0) {
+
+                    AccountTransaction feeTx =
+                            new AccountTransaction(
+                                    accountNumber,
+                                    null,
+                                    TransactionType.FEE,
+                                    fee,
+                                    balanceAfterWithdrawal,
+                                    finalBalance,
+                                    "Withdrawal transaction fee"
+                            );
+
+                    transactionDAO.addTransaction(feeTx);
+                }
+
+                return true;
+            }
+
+            throw new IllegalStateException(
+                    "Unsupported account type.");
+        });
     }
 
 
@@ -141,7 +312,7 @@ public class AccountService {
             }
 
             if (account.getBalance().compareTo(
-                    java.math.BigDecimal.ZERO) > 0) {
+                    BigDecimal.ZERO) > 0) {
 
                 throw new IllegalArgumentException(
                         "Account balance must be zero before closing.");
@@ -155,45 +326,13 @@ public class AccountService {
 
 
     // Validation
-    private void validateId(Long id, String fieldName) {
+    private void validateAmount(BigDecimal amount) {
 
-        if (id == null || id <= 0) {
+        if (amount == null
+                || amount.compareTo(BigDecimal.ZERO) <= 0) {
+
             throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
+                    "Amount must be greater than zero.");
         }
-    }
-
-
-    // Transaction Management
-    private <T> T executeTransaction(SqlOperation<T> operation)
-            throws SQLException {
-
-        boolean originalAutoCommit = connection.getAutoCommit();
-
-        try {
-
-            connection.setAutoCommit(false);
-
-            T result = operation.execute();
-
-            connection.commit();
-
-            return result;
-
-        } catch (SQLException | RuntimeException exception) {
-
-            connection.rollback();
-
-            throw exception;
-
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-
-    @FunctionalInterface
-    private interface SqlOperation<T> {
-        T execute() throws SQLException;
     }
 }

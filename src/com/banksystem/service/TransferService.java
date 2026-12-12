@@ -14,21 +14,15 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public class TransferService {
+public class TransferService extends BaseService {
 
-    private final Connection connection;
     private final TransferDAO transferDAO;
     private final AccountDAO accountDAO;
     private final AccountTransactionDAO transactionDAO;
 
     public TransferService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
-
-        this.connection = connection;
+        super(connection);
 
         this.transferDAO =
                 new TransferDAO(connection);
@@ -206,15 +200,6 @@ public class TransferService {
 
 
     // Validation
-    private void validateId(Long id, String fieldName) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
-        }
-    }
-
-
     private void validateAmount(BigDecimal amount) {
 
         if (amount == null
@@ -223,39 +208,5 @@ public class TransferService {
             throw new IllegalArgumentException(
                     "Transfer amount must be greater than zero.");
         }
-    }
-
-
-    // Transaction Management
-    private <T> T executeTransaction(SqlOperation<T> operation)
-            throws SQLException {
-
-        boolean originalAutoCommit = connection.getAutoCommit();
-
-        try {
-
-            connection.setAutoCommit(false);
-
-            T result = operation.execute();
-
-            connection.commit();
-
-            return result;
-
-        } catch (SQLException | RuntimeException exception) {
-
-            connection.rollback();
-
-            throw exception;
-
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-
-    @FunctionalInterface
-    private interface SqlOperation<T> {
-        T execute() throws SQLException;
     }
 }

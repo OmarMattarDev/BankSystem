@@ -9,6 +9,7 @@ import com.banksystem.service.AccountService;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.sql.SQLException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -91,11 +92,9 @@ public class AccountReport {
         }
 
         return accountService.getAllAccounts().stream()
-                .sorted((first, second) ->
-                        second.getBalance().compareTo(
-                                first.getBalance()))
+                .sorted(Comparator.comparing(Account::getBalance).reversed())
                 .limit(limit)
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // Get Total Balance Per Customer

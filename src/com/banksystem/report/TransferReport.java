@@ -6,6 +6,7 @@ import com.banksystem.service.TransferService;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -77,10 +78,8 @@ public class TransferReport {
         }
 
         return transferService.getAllTransfers().stream()
-                .sorted((first, second) ->
-                        second.getAmount().compareTo(
-                                first.getAmount()))
+                .sorted(Comparator.comparing(Transfer::getAmount).reversed())
                 .limit(limit)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

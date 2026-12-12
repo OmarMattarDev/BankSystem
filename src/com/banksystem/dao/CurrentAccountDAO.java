@@ -2,6 +2,7 @@
 package com.banksystem.dao;
 
 import com.banksystem.model.CurrentAccount;
+import com.banksystem.model.enums.AccountStatus;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -302,7 +303,7 @@ public class CurrentAccountDAO {
         return new CurrentAccount(
                 resultSet.getLong("account_number"),
                 resultSet.getLong("customer_id"),
-                com.banksystem.model.enums.AccountStatus.valueOf(
+                AccountStatus.valueOf(
                         resultSet.getString("account_status")),
                 resultSet.getBigDecimal("balance"),
                 resultSet.getTimestamp("created_at")

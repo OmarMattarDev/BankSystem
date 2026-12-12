@@ -9,16 +9,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public class AccountTransactionService {
+public class AccountTransactionService extends BaseService {
 
     private final AccountTransactionDAO transactionDAO;
 
     public AccountTransactionService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
+        super(connection);
 
         this.transactionDAO =
                 new AccountTransactionDAO(connection);
@@ -76,15 +73,5 @@ public class AccountTransactionService {
             throws SQLException {
 
         return transactionDAO.getAllTransactions();
-    }
-
-
-    // Validation
-    private void validateId(Long id, String fieldName) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
-        }
     }
 }

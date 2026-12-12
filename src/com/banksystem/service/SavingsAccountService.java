@@ -15,9 +15,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public class SavingsAccountService {
+public class SavingsAccountService extends BaseService {
 
-    private final Connection connection;
     private final SavingsAccountDAO savingsAccountDAO;
     private final AccountDAO accountDAO;
     private final CustomerDAO customerDAO;
@@ -25,12 +24,7 @@ public class SavingsAccountService {
 
     public SavingsAccountService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
-
-        this.connection = connection;
+        super(connection);
 
         this.savingsAccountDAO =
                 new SavingsAccountDAO(connection);
@@ -118,11 +112,11 @@ public class SavingsAccountService {
                 return false;
             }
 
-            if (account.getBalance().compareTo(
+            if (existingAccount.getBalance().compareTo(
                     account.getMinimumBalance()) < 0) {
 
                 throw new IllegalArgumentException(
-                        "Balance cannot be lower than minimum balance.");
+                        "Current balance cannot be lower than the new minimum balance.");
             }
 
             return savingsAccountDAO.updateSavingsAccount(account);
@@ -227,48 +221,5 @@ public class SavingsAccountService {
             throw new IllegalArgumentException(
                     "Savings account cannot be null.");
         }
-    }
-
-
-    private void validateId(Long id, String fieldName) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
-        }
-    }
-
-
-    // Transaction Management
-    private <T> T executeTransaction(SqlOperation<T> operation)
-            throws SQLException {
-
-        boolean originalAutoCommit = connection.getAutoCommit();
-
-        try {
-
-            connection.setAutoCommit(false);
-
-            T result = operation.execute();
-
-            connection.commit();
-
-            return result;
-
-        } catch (SQLException | RuntimeException exception) {
-
-            connection.rollback();
-
-            throw exception;
-
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-
-    @FunctionalInterface
-    private interface SqlOperation<T> {
-        T execute() throws SQLException;
     }
 }

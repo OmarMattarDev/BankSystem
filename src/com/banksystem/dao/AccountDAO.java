@@ -239,20 +239,16 @@ public class AccountDAO {
 
         String sql = """
                 UPDATE accounts
-                SET customer_id = ?,
-                    account_type = ?,
-                    account_status = ?,
+                SET account_status = ?,
                     balance = ?
                 WHERE account_number = ?
                 """;
 
         try (PreparedStatement ps = connection.prepareStatement(sql)) {
 
-            ps.setLong(1, account.getCustomerId());
-            ps.setString(2, account.getAccountType().name());
-            ps.setString(3, account.getAccountStatus().name());
-            ps.setBigDecimal(4, account.getBalance());
-            ps.setLong(5, account.getAccountNumber());
+            ps.setString(1, account.getAccountStatus().name());
+            ps.setBigDecimal(2, account.getBalance());
+            ps.setLong(3, account.getAccountNumber());
 
             return ps.executeUpdate() > 0;
         }
@@ -268,16 +264,22 @@ public class AccountDAO {
                     "Account number must be positive.");
         }
 
-        String sql = """
-                DELETE FROM accounts
-                WHERE account_number = ?
-                """;
+        String deleteSavingsSql = "DELETE FROM savings_accounts WHERE account_number = ?";
+        String deleteCurrentSql = "DELETE FROM current_accounts WHERE account_number = ?";
+        String deleteAccountSql = "DELETE FROM accounts WHERE account_number = ?";
 
-        try (PreparedStatement ps = connection.prepareStatement(sql)) {
+        try (PreparedStatement psSavings = connection.prepareStatement(deleteSavingsSql);
+             PreparedStatement psCurrent = connection.prepareStatement(deleteCurrentSql);
+             PreparedStatement psAccount = connection.prepareStatement(deleteAccountSql)) {
 
-            ps.setLong(1, accountNumber);
+            psSavings.setLong(1, accountNumber);
+            psSavings.executeUpdate();
 
-            return ps.executeUpdate() > 0;
+            psCurrent.setLong(1, accountNumber);
+            psCurrent.executeUpdate();
+
+            psAccount.setLong(1, accountNumber);
+            return psAccount.executeUpdate() > 0;
         }
     }
 

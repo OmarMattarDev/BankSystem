@@ -1,7 +1,6 @@
 
 package com.banksystem.workflow;
 
-import com.banksystem.model.Customer;
 import com.banksystem.model.SavingsAccount;
 import com.banksystem.model.CurrentAccount;
 import com.banksystem.service.CustomerService;
@@ -43,8 +42,6 @@ public class AccountOpeningWorkflow {
                     "Savings account cannot be null.");
         }
 
-        validateCustomer(account.getCustomerId());
-
         return savingsAccountService.openSavingsAccount(account);
     }
 
@@ -57,26 +54,6 @@ public class AccountOpeningWorkflow {
                     "Current account cannot be null.");
         }
 
-        validateCustomer(account.getCustomerId());
-
         return currentAccountService.openCurrentAccount(account);
-    }
-
-    // Validate Customer
-    private void validateCustomer(Long customerId)
-            throws SQLException {
-
-        if (customerId == null || customerId <= 0) {
-            throw new IllegalArgumentException(
-                    "Customer ID must be greater than zero.");
-        }
-
-        Customer customer =
-                customerService.getCustomerById(customerId);
-
-        if (customer == null) {
-            throw new IllegalArgumentException(
-                    "Customer does not exist.");
-        }
     }
 }

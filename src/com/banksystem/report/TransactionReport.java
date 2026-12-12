@@ -7,6 +7,7 @@ import com.banksystem.service.AccountTransactionService;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -69,10 +70,8 @@ public class TransactionReport {
                 .filter(transaction ->
                         transaction.getAmount().compareTo(
                                 minimumAmount) > 0)
-                .sorted((first, second) ->
-                        second.getAmount().compareTo(
-                                first.getAmount()))
-                .collect(Collectors.toList());
+                .sorted(Comparator.comparing(AccountTransaction::getAmount).reversed())
+                .toList();
     }
 
     // Get Largest Transactions
@@ -85,10 +84,8 @@ public class TransactionReport {
         }
 
         return transactionService.getAllTransactions().stream()
-                .sorted((first, second) ->
-                        second.getAmount().compareTo(
-                                first.getAmount()))
+                .sorted(Comparator.comparing(AccountTransaction::getAmount).reversed())
                 .limit(limit)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

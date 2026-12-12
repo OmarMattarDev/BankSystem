@@ -15,9 +15,8 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public class CurrentAccountService {
+public class CurrentAccountService extends BaseService {
 
-    private final Connection connection;
     private final CurrentAccountDAO currentAccountDAO;
     private final AccountDAO accountDAO;
     private final CustomerDAO customerDAO;
@@ -25,12 +24,7 @@ public class CurrentAccountService {
 
     public CurrentAccountService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
-
-        this.connection = connection;
+        super(connection);
 
         this.currentAccountDAO =
                 new CurrentAccountDAO(connection);
@@ -185,48 +179,5 @@ public class CurrentAccountService {
             throw new IllegalArgumentException(
                     "Current account cannot be null.");
         }
-    }
-
-
-    private void validateId(Long id, String fieldName) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
-        }
-    }
-
-
-    // Transaction Management
-    private <T> T executeTransaction(SqlOperation<T> operation)
-            throws SQLException {
-
-        boolean originalAutoCommit = connection.getAutoCommit();
-
-        try {
-
-            connection.setAutoCommit(false);
-
-            T result = operation.execute();
-
-            connection.commit();
-
-            return result;
-
-        } catch (SQLException | RuntimeException exception) {
-
-            connection.rollback();
-
-            throw exception;
-
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-
-    @FunctionalInterface
-    private interface SqlOperation<T> {
-        T execute() throws SQLException;
     }
 }

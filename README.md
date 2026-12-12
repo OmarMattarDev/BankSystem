@@ -2,7 +2,7 @@
 
 A console-based Banking Management System developed using **Java, JDBC, and MySQL**. The project demonstrates how to build a structured database-driven application using Object-Oriented Programming and a layered architecture.
 
-The system supports customer management, bank account operations, money transfers, transaction tracking, and financial reports.
+The system supports customer management, bank account operations, deposits and withdrawals, money transfers, transaction tracking, and financial reports.
 
 ---
 
@@ -17,6 +17,7 @@ The system supports customer management, bank account operations, money transfer
 
 ### 💳 Account Management
 - Open and manage different types of bank accounts.
+- Deposit and withdraw funds with account-specific rules (minimum balance checks for savings accounts and automatic transaction fee deductions for current accounts).
 - Retrieve accounts by account number or customer ID.
 - View accounts based on their status.
 - Activate, freeze, and close accounts.
@@ -42,17 +43,18 @@ The system supports customer management, bank account operations, money transfer
 ### 📜 Transaction Management
 - Retrieve transactions by ID.
 - View transactions associated with an account.
-- Filter transactions by transaction type.
+- Filter transactions by transaction type (`DEPOSIT`, `WITHDRAWAL`, `INTEREST`, `FEE`, `TRANSFER_IN`, `TRANSFER_OUT`).
 - Retrieve transactions related to a specific transfer.
 
 ### 📊 Reports & Statistics
 - Account statistics by status and account type.
 - Total and average account balances.
 - Top accounts by balance.
-- Customer account statistics.
-- Customers without accounts.
+- Customer account statistics and total balance per customer.
+- Customers without accounts and customers with most accounts.
 - Transaction statistics by type.
 - Total transaction amounts by type.
+- Transactions above a specific threshold.
 - Largest transactions and transfers.
 - Total transferred amounts.
 - Sent and received amounts per account.
@@ -69,7 +71,7 @@ The project follows a layered architecture to separate responsibilities and make
 | `config` | Database connection configuration. |
 | `model` | Represents the application's entities and enums. |
 | `dao` | Handles database operations using JDBC. |
-| `service` | Contains business logic and coordinates DAO operations. |
+| `service` | Contains business logic, centralized transaction management (`BaseService`), and coordinates DAO operations. |
 | `workflow` | Coordinates multi-step banking operations. |
 | `report` | Generates banking reports and statistics. |
 
@@ -123,6 +125,7 @@ BankSystem/
 │   │       ├── service/
 │   │       │   ├── AccountService.java
 │   │       │   ├── AccountTransactionService.java
+│   │       │   ├── BaseService.java
 │   │       │   ├── CurrentAccountService.java
 │   │       │   ├── CustomerService.java
 │   │       │   ├── SavingsAccountService.java
@@ -230,9 +233,9 @@ src/com/banksystem/application/Main.java
 The project applies several software design and programming concepts:
 
 - Separation of concerns through a layered architecture.
-- Encapsulation and inheritance through Object-Oriented Programming.
+- Encapsulation, inheritance, and polymorphism through Object-Oriented Programming.
 - DAO pattern for separating database access from business logic.
-- Service layer for handling business operations.
+- Service layer with a shared `BaseService` for centralized JDBC transaction management and validation.
 - Workflow classes for coordinating multi-step processes.
 - Reusable reporting classes for generating statistics.
 - JDBC transactions for coordinating database operations.
@@ -242,7 +245,6 @@ The project applies several software design and programming concepts:
 
 ## 🚀 Future Improvements
 
-- Implement additional deposit and withdrawal operations.
 - Improve periodic interest and transaction-fee processing with execution tracking.
 - Add automated unit and integration tests.
 - Introduce a graphical user interface or REST API.
@@ -257,7 +259,7 @@ The project applies several software design and programming concepts:
 Computer Science Student | Java Backend Developer
 
 - GitHub: [OmarMattarDev](https://github.com/OmarMattarDev)
-- Repository: [BankSystem](https://github.com/OmarMattarDev/BankSystem)
+- Repository: [BankSystem (jdbc-rebuild)](https://github.com/OmarMattarDev/BankSystem/tree/jdbc-rebuild)
 
 ---
 

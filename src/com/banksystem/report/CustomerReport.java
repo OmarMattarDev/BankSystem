@@ -63,7 +63,7 @@ public class CustomerReport {
                 .filter(customer ->
                         !customerIdsWithAccounts.contains(
                                 customer.getCustomerId()))
-                .collect(Collectors.toList());
+                .toList();
     }
 
     // Get Customers With Most Accounts
@@ -89,6 +89,6 @@ public class CustomerReport {
                                 accountCounts.getOrDefault(
                                         first.getCustomerId(), 0L)))
                 .limit(limit)
-                .collect(Collectors.toList());
+                .toList();
     }
 }

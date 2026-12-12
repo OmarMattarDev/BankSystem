@@ -24,6 +24,11 @@ public class SavingsAccount extends Account {
 
         setInterestRate(interestRate);
         setMinimumBalance(minimumBalance);
+
+        if (balance.compareTo(minimumBalance) < 0) {
+            throw new IllegalArgumentException(
+                    "Initial balance cannot be less than minimum balance.");
+        }
     }
 
 

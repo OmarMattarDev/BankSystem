@@ -8,19 +8,13 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
 
-public class CustomerService {
+public class CustomerService extends BaseService {
 
-    private final Connection connection;
     private final CustomerDAO customerDAO;
 
     public CustomerService(Connection connection) {
 
-        if (connection == null) {
-            throw new IllegalArgumentException(
-                    "Connection cannot be null.");
-        }
-
-        this.connection = connection;
+        super(connection);
         this.customerDAO = new CustomerDAO(connection);
     }
 
@@ -160,54 +154,11 @@ public class CustomerService {
     }
 
 
-    private void validateId(Long id, String fieldName) {
-
-        if (id == null || id <= 0) {
-            throw new IllegalArgumentException(
-                    fieldName + " must be greater than zero.");
-        }
-    }
-
-
     private void validateString(String value, String fieldName) {
 
         if (value == null || value.isBlank()) {
             throw new IllegalArgumentException(
                     fieldName + " cannot be empty.");
         }
-    }
-
-
-    // Transaction Management
-    private <T> T executeTransaction(SqlOperation<T> operation)
-            throws SQLException {
-
-        boolean originalAutoCommit = connection.getAutoCommit();
-
-        try {
-
-            connection.setAutoCommit(false);
-
-            T result = operation.execute();
-
-            connection.commit();
-
-            return result;
-
-        } catch (SQLException | RuntimeException exception) {
-
-            connection.rollback();
-
-            throw exception;
-
-        } finally {
-            connection.setAutoCommit(originalAutoCommit);
-        }
-    }
-
-
-    @FunctionalInterface
-    private interface SqlOperation<T> {
-        T execute() throws SQLException;
     }
 }

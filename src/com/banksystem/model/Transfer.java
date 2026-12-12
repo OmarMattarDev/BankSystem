@@ -23,8 +23,6 @@ public class Transfer {
         setToAccount(toAccount);
         setAmount(amount);
 
-        validateDifferentAccounts();
-
         this.transferDate = LocalDateTime.now();
     }
 
@@ -44,8 +42,6 @@ public class Transfer {
         setFromAccount(fromAccount);
         setToAccount(toAccount);
         setAmount(amount);
-
-        validateDifferentAccounts();
 
         if (transferDate == null
                 || transferDate.isAfter(LocalDateTime.now())) {
@@ -81,7 +77,7 @@ public class Transfer {
 
 
     // Setters
-    public void setFromAccount(Long fromAccount) {
+    private void setFromAccount(Long fromAccount) {
 
         if (fromAccount == null || fromAccount <= 0) {
             throw new IllegalArgumentException(
@@ -89,9 +85,10 @@ public class Transfer {
         }
 
         this.fromAccount = fromAccount;
+        validateDifferentAccounts();
     }
 
-    public void setToAccount(Long toAccount) {
+    private void setToAccount(Long toAccount) {
 
         if (toAccount == null || toAccount <= 0) {
             throw new IllegalArgumentException(
@@ -99,9 +96,10 @@ public class Transfer {
         }
 
         this.toAccount = toAccount;
+        validateDifferentAccounts();
     }
 
-    public void setAmount(BigDecimal amount) {
+    private void setAmount(BigDecimal amount) {
 
         if (amount == null
                 || amount.compareTo(BigDecimal.ZERO) <= 0) {
@@ -117,7 +115,9 @@ public class Transfer {
     // Validation Methods
     private void validateDifferentAccounts() {
 
-        if (fromAccount.equals(toAccount)) {
+        if (fromAccount != null && toAccount != null
+                && fromAccount.equals(toAccount)) {
+
             throw new IllegalArgumentException(
                     "Sender and receiver accounts must be different.");
         }
